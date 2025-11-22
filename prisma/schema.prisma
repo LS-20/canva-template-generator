@@ -1,0 +1,105 @@
+// Prisma schema for Canva Template Generator
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Template model - stores imported Canva templates
+model Template {
+  id           String      @id @default(uuid())
+  name         String?
+  canvaJson    Json        // Original Canva template JSON
+  previewUrl   String?     // PNG preview URL for vision analysis
+  fingerprint  Json?       // Extracted style fingerprint
+  status       String      @default("pending") // pending, analyzed, failed
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  variations   Variation[]
+  
+  @@index([status])
+  @@index([createdAt])
+  @@map("templates")
+}
+
+/// Asset model - stores Canva assets with metadata
+model Asset {
+  id            String   @id @default(uuid())
+  assetId       String   @unique // Canva asset ID
+  type          String   // icon, shape, illustration, background
+  thumbnailUrl  String
+  nativeTags    String[] // Original Canva tags
+  styleMetadata Json     // Custom aesthetic metadata
+  complexity    String?  // low, medium, high
+  colorfulness  String?  // neutral, pastel, vibrant
+  vibe          String?  // minimal, elegant, playful, etc.
+  shapeLanguage String?  // rounded, geometric, organic
+  cached        Boolean  @default(true)
+  lastAnalyzed  DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@index([type])
+  @@index([vibe])
+  @@index([complexity])
+  @@index([lastAnalyzed])
+  @@map("assets")
+}
+
+/// AssetPool model - stores matched asset sets for fingerprints
+model AssetPool {
+  id              String   @id @default(uuid())
+  fingerprintHash String   // Hash of the fingerprint for quick lookup
+  fingerprint     Json     // The style fingerprint
+  assetIds        String[] // Array of matched asset IDs
+  poolSize        Int      // Number of assets in pool
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime // Refresh pool periodically
+  
+  @@index([fingerprintHash])
+  @@index([expiresAt])
+  @@map("asset_pools")
+}
+
+/// Variation model - stores generated template variations
+model Variation {
+  id           String   @id @default(uuid())
+  templateId   String
+  template     Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  recipe       Json     // Generation recipe (layout, assets, colors)
+  canvaJson    Json?    // Generated Canva JSON
+  renderedUrl  String?  // Rendered PNG/PDF URL
+  status       String   @default("pending") // pending, generating, rendered, failed
+  jobId        String?  // BullMQ job ID
+  errorMessage String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@index([templateId])
+  @@index([status])
+  @@index([jobId])
+  @@map("variations")
+}
+
+/// Job model - tracks background jobs
+model Job {
+  id          String   @id @default(uuid())
+  type        String   // asset_scour, generate_variation, render
+  status      String   @default("queued") // queued, processing, completed, failed
+  payload     Json
+  result      Json?
+  error       String?
+  attempts    Int      @default(0)
+  maxAttempts Int      @default(3)
+  createdAt   DateTime @default(now())
+  startedAt   DateTime?
+  completedAt DateTime?
+  
+  @@index([type, status])
+  @@index([createdAt])
+  @@map("jobs")
+}
+

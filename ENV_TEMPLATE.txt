@@ -1,0 +1,51 @@
+# ==================================================
+# ENVIRONMENT VARIABLES TEMPLATE
+# ==================================================
+# Copy this content to create your .env file:
+# cp ENV_TEMPLATE.txt .env
+# Then edit .env with your actual values
+# ==================================================
+
+# Server Configuration
+NODE_ENV=development
+PORT=3000
+HOST=0.0.0.0
+
+# Database
+DATABASE_URL="postgresql://user:password@localhost:5432/canva_generator?schema=public"
+
+# Redis (for BullMQ)
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+REDIS_DB=0
+
+# Canva API
+CANVA_API_KEY=your_canva_api_key_here
+CANVA_API_BASE_URL=https://api.canva.com/v1
+CANVA_TIMEOUT=30000
+CANVA_RATE_LIMIT_PER_MINUTE=60
+
+# AI Models
+CLAUDE_API_KEY=your_anthropic_api_key_here
+GEMINI_API_KEY=your_google_ai_api_key_here
+AI_RATE_LIMIT_PER_MINUTE=50
+AI_DEFAULT_MODEL=claude-3-5-sonnet-20241022
+
+# Storage
+STORAGE_PATH=./storage
+CACHE_ENABLED=true
+CACHE_TTL_HOURS=168
+
+# Job Queue
+QUEUE_CONCURRENCY=5
+QUEUE_MAX_RETRIES=3
+QUEUE_BACKOFF_DELAY=5000
+
+# Logging
+LOG_LEVEL=info
+LOG_PRETTY_PRINT=true
+
+# Workers (set to true to enable background workers)
+ENABLE_WORKERS=false
+
